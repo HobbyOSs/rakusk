@@ -158,10 +158,24 @@ method wrap-wcoff(%symbols, $output, $source_file_name, @global_symbols, @extern
     $bin ~= $output;
 
     # Relocations
+    # 再配置は { offset, symbol, kind } で渡される。sym_idx は
+    # .file (2) + sections (3*2=6) = 8 の後に EXTERN, GLOBAL の順で数える。
     for @relocations -> $r {
+        my $sym_idx = 8;
+        my $found = False;
+        for @all_externs -> $e {
+            if $e eq $r<symbol> { $found = True; last; }
+            $sym_idx++;
+        }
+        unless $found {
+            for @all_globals -> $g {
+                if $g eq $r<symbol> { last; }
+                $sym_idx++;
+            }
+        }
         $bin ~= pack-le($r<offset>, 32);
-        $bin ~= pack-le($r<sym_idx>, 32);
-        $bin ~= pack-le($r<type>, 16); # 20 = REL_I386_REL32
+        $bin ~= pack-le($sym_idx, 32);
+        $bin ~= pack-le(20, 16); # 20 = REL_I386_REL32 (kind 'REL32')
     }
     
     # Symbol Table

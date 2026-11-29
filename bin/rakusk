@@ -10,6 +10,7 @@ my $VERSION = "2.0.0";
 sub MAIN(
     *@args,
     Str :$enc,                   #= ソースコードのエンコーディング (utf8, cp932等)
+    Str :$format,                #= 出力形式の上書き (elf, wcoff)。ソースの [FORMAT ...] より優先する
     Bool :v(:$version) = False,  #= バージョンとライセンス情報を表示する
     Bool :d(:$debug) = False,    #= デバッグログを出力する
     Bool :i(:$show-info) = False #= 命令のサイズと情報を表示
@@ -89,7 +90,7 @@ EOF
 
     # 出力バイナリのエンコーディング設定。DB "文字列" 等で使用される。
     # Rakuの内部文字列をバイナリ化する際のエンコーディングを指定する。
-    my $res = assemble($code, :enc($used-enc));
+    my $res = assemble($code, :enc($used-enc), :$format);
     my $bin = $res.binary;
 
     if $show-info {

@@ -24,6 +24,7 @@
     "Rakusk::AST::Statement": "lib/Rakusk/AST/Statement.rakumod",
     "Rakusk::Actions": "lib/Rakusk/Actions.rakumod",
     "Rakusk::FileFmt::COFF": "lib/Rakusk/FileFmt/COFF.rakumod",
+    "Rakusk::FileFmt::ELF": "lib/Rakusk/FileFmt/ELF.rakumod",
     "Rakusk::Grammar": "lib/Rakusk/Grammar.rakumod",
     "Rakusk::Log": "lib/Rakusk/Log.rakumod",
     "Rakusk::Pass1": "lib/Rakusk/Pass1.rakumod",

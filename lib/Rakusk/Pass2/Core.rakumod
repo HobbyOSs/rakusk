@@ -5,9 +5,10 @@ use Rakusk::Pass2::Instruction;
 use Rakusk::Pass2::Pseudo;
 use Rakusk::Pass2::Statement;
 use Rakusk::FileFmt::COFF;
+use Rakusk::FileFmt::ELF;
 use Rakusk::Log;
 
-unit class Rakusk::Pass2::Core does Rakusk::Pass2::Instruction does Rakusk::Pass2::Pseudo does Rakusk::Pass2::Statement does Rakusk::FileFmt::COFF;
+unit class Rakusk::Pass2::Core does Rakusk::Pass2::Instruction does Rakusk::Pass2::Pseudo does Rakusk::Pass2::Statement does Rakusk::FileFmt::COFF does Rakusk::FileFmt::ELF;
 
 has @.ast;
 has Buf $.output is rw = Buf.new();
@@ -82,6 +83,11 @@ method assemble(%regs, %symbols = {}) {
         # relocations が重複して登録されている可能性があるため、Pass2開始時にクリアするか、ここで整理する
         # 現状、Instruction.rakumod で直接 @!relocations に push している
         my $bin = self.wrap-wcoff(%symbols, $!output, $!source_file_name, @!global_symbols, @!extern_symbols, @!relocations, @!symbol_order);
+        return { output => $bin, :@!listing };
+    }
+
+    if $!output_format.uc eq 'ELF' {
+        my $bin = self.wrap-elf(%symbols, $!output, $!source_file_name, @!global_symbols, @!extern_symbols, @!relocations, @!symbol_order);
         return { output => $bin, :@!listing };
     }
 

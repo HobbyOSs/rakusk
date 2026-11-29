@@ -15,7 +15,7 @@ class AssembledResult is export {
 
 use Rakusk::Actions;
 
-our sub assemble(Str $source, Str :$enc = 'ascii') is export {
+our sub assemble(Str $source, Str :$enc = 'ascii', Str :$format) is export {
     # 1. データの読み込みと設定
     my %regs = %Rakusk::Util::REGS_DATA;
     Rakusk::Util::<$CURRENT-ENCODING> = $enc;
@@ -36,7 +36,7 @@ our sub assemble(Str $source, Str :$enc = 'ascii') is export {
     my $pass2 = Pass2.new(
         ast => $pass1.ast,
         bit_mode => $pass1.bit_mode,
-        output_format => $pass1.output_format,
+        output_format => $format // $pass1.output_format,
         source_file_name => $pass1.source_file_name,
         global_symbols => $pass1.global_symbols,
         extern_symbols => $pass1.extern_symbols,
