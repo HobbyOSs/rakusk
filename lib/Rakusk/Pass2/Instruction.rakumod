@@ -440,45 +440,25 @@ method encode-immediate($node, %info, %env) {
             my $width = (self.bit_mode == 16 ?? 16 !! 32);
             my $inst_size = (self.bit_mode == 16 ?? 3 !! 5);
             
-            # WCOFF での EXTERN シンボルへの CALL/JMP 処理
+            # オブジェクト形式での EXTERN シンボルへの CALL/JMP 処理
             if $target_op ~~ Immediate && $target_op.expr.factor ~~ IdentFactor {
                 my $name = $target_op.expr.factor.value;
-                if self.output_format.uc eq 'WCOFF' && self.extern_symbols.grep({ $_ eq $name }) {
-                    # リロケーションの追加
+                my $fmt = self.output_format.uc;
+                if ($fmt eq 'WCOFF' || $fmt eq 'ELF') && self.extern_symbols.grep({ $_ eq $name }) {
+                    # リロケーションの追加 (対象シンボル名と種類だけを記録し、
+                    # 形式ごとの番号や型への変換は各ライタが行う)
                     if %env<relocations>.defined {
-                        # sym_idx は .file (2) + sections (3*2=6) = 8
-                        # その後 EXTERN, GLOBAL の順に並ぶ
-                        my $sym_idx = 8;
-                        # EXTERN, GLOBAL の順を正確に守る
-                        my $found = False;
-                        
-                        # 重複を排除した順序
-                        my @all_externs = self.extern_symbols.unique;
-                        my @all_globals = self.global_symbols.unique;
-                        # No, let's keep the current logic but be careful about symbol ordering.
-                        # Actually, wrap-wcoff uses self.extern_symbols.unique and self.global_symbols.unique.
-                        
-                        for @all_externs -> $e {
-                            if $e eq $name { $found = True; last; }
-                            $sym_idx++;
-                        }
-                        unless $found {
-                            for @all_globals -> $g {
-                                if $g eq $name { $found = True; last; }
-                                $sym_idx++;
-                            }
-                        }
                         my $prefix_count = self.get-prefixes($node, %info, %env).elems;
                         %env<relocations>.push({
                                 offset => %env<PC> + $prefix_count + (%info<opcode>.chars / 2).Int,
-                                sym_idx => $sym_idx,
-                                type => 20 # REL_I386_REL32
+                                symbol => $name,
+                                kind => 'REL32',
                         });
                     }
-                    # EXTERN の場合は 0 をベースにする (gosk / nask に合わせる)
-                    # nask (WCOFF) では、CALL EXTERN は相対オフセットが書き込まれることがあるが
-                    # とりあえず 0 で進める（以前の成功例に合わせる）
-                    $bin ~= pack-le(0, $width);
+                    # プレースホルダの値: COFF の REL32 は書き込み位置の直後が
+                    # 基準なので 0 (nask に合わせる)。ELF の R_386_PC32 は
+                    # 書き込み位置そのものが基準なので -4。
+                    $bin ~= pack-le($fmt eq 'ELF' ?? -4 !! 0, $width);
                     return $bin;
                 }
             }
