@@ -91,7 +91,7 @@ grammar Assembler is export {
     token ident { <[a..zA..Z$_.]> <[a..zA..Z$_0..9.]>* }
     token label { <ident> ':' }
     token num_lit { '-'? \d+ }
-    token hex_lit { :i 0x <[0..9a..fA..F]>+ }
+    token hex_lit { '-'? :i 0x <[0..9a..fA..F]>+ }
     token string_lit {
         | '"' <( [ [ \\ . ] | <-[ " ]> ]* )> '"'
         | "'" <( [ [ \\ . ] | <-[ ' ]> ]* )> "'"

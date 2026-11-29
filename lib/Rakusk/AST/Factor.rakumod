@@ -19,10 +19,12 @@ class HexFactor does Factor is export {
     has $.value;
     method eval(%env) {
         my $v = $!value;
-        if $v.match(/^:i 0x(<[0..9a..fA..F]>+)$/) {
-            return $0.Str.parse-base(16);
-        }
-        return $!value.parse-base(16);
+        my $neg = $v.starts-with('-');
+        $v = $v.substr(1) if $neg;
+        my $n = $v.match(/^:i 0x(<[0..9a..fA..F]>+)$/)
+            ?? $0.Str.parse-base(16)
+            !! $v.parse-base(16);
+        return $neg ?? -$n !! $n;
     }
     method Str { $!value }
 }

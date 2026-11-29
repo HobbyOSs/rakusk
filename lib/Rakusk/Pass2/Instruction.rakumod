@@ -9,7 +9,9 @@ method encode-instruction($node, %regs, %env) {
     my $mnemonic = $node.mnemonic;
 
     # ジャンプ最適化(BDO)対象の命令かチェック
-    if ($mnemonic eq 'JMP' || $mnemonic ~~ /^ J/) && ($node.current_size > 0) {
+    # 間接ジャンプ (JMP DWORD [ESP+EAX] 等) は相対ジャンプではないので除外する
+    if ($mnemonic eq 'JMP' || $mnemonic ~~ /^ J/) && ($node.current_size > 0)
+        && $node.operands.elems > 0 && $node.operands[0] ~~ Immediate {
         return self.encode-bdo-jump($node, %info, %env);
     }
 
@@ -359,7 +361,7 @@ method encode-modrm-sib-disp($node, %info, %env) {
             $bin ~= $disp_bytes if $disp_bytes;
             return $bin;
         }
-        when 'mem-imm8' | 'mem-imm16' | 'mem' | 'mem-far' {
+        when 'mem-imm8' | 'mem-imm16' | 'mem' | 'mem-far' | 'mem-near' {
             my $mem_op = @ops.grep(Memory)[0];
             if %*ENV<RAKUSK_DEBUG> {
                 say "DEBUG: mem_op defined? ", $mem_op.defined;
