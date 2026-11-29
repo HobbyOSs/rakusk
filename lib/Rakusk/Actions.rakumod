@@ -394,6 +394,9 @@ class AssemblerActions is export does Rakusk::Util::Evaluator {
             when 'mem-far' {
                 return @ops.elems == 1 && @ops[0] ~~ Memory && (@ops[0].size_prefix // '') eq 'FAR';
             }
+            when 'mem-near' {
+                return @ops.elems == 1 && @ops[0] ~~ Memory && (@ops[0].size_prefix // '') ne 'FAR';
+            }
             when 'mem' {
                 return @ops.elems == 1 && @ops[0] ~~ Memory;
             }
